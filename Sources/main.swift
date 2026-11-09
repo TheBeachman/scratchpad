@@ -62,6 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTe
         registerHotKey()
         show()
         if ProcessInfo.processInfo.environment["SCRATCHPAD_OPEN_HISTORY"] != nil { openHistory() }
+        if ProcessInfo.processInfo.environment["SCRATCHPAD_OPEN_HELP"] != nil { showFormattingGuide() }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -406,6 +407,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTe
         textView.restyle()
     }
 
+    @objc func showFormattingGuide() { HelpWindowController.shared.show() }
+
     @objc func setOpacity(_ sender: NSMenuItem) {
         opacity = Self.opacities[sender.tag]
         applyOpacity()
@@ -458,6 +461,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTe
         }
 
         let app = submenu("Scratchpad")
+        add(app, "Formatting Guide…", #selector(showFormattingGuide), "/", mods: [.command, .shift], target: self)
+        app.addItem(.separator())
         add(app, "Hide Scratchpad", #selector(NSApplication.hide(_:)), "h")
         app.addItem(.separator())
         add(app, "Quit Scratchpad", #selector(NSApplication.terminate(_:)), "q")

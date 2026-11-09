@@ -11,6 +11,7 @@ A note pad that floats above every window, full-screen apps included. Built so y
   - Tab / Shift-Tab (or ⌘] / ⌘[) nest and un-nest; nested numbering restarts at 1.
   - ⇧⌘8 bullets, ⇧⌘7 numbers, ⇧⌘L checklist on the selected lines (again to remove). ⌘Return or a click ticks a checkbox.
   - ⇧⌘D inserts the date and time. ⌘F finds in the note.
+- **Help:** Scratchpad menu ▸ Formatting Guide… (⇧⌘/) opens this list of formatting and shortcuts in its own window.
 - **View menu:** bigger / smaller text (⌘+ / ⌘-), colour (grey or yellow), opacity 100–40%.
 
 ## Build
@@ -21,4 +22,4 @@ A note pad that floats above every window, full-screen apps included. Built so y
 python3 scripts/make-icon.py   # regenerates Resources/AppIcon.icns (needs Pillow)
 ```
 
-Testing hooks: `SCRATCHPAD_DIR=<folder>` points the app at a scratch notes folder, and `SCRATCHPAD_OPEN_HISTORY=1` opens straight into History.
+Testing hooks: `SCRATCHPAD_DIR=<folder>` points the app at a scratch notes folder, and `SCRATCHPAD_OPEN_HISTORY=1` opens straight into History, `SCRATCHPAD_OPEN_HELP=1` opens the Formatting Guide.
