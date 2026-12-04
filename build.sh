@@ -18,6 +18,9 @@ pkill -x Scratchpad 2>/dev/null || true
 mkdir -p ~/Applications
 rm -rf ~/Applications/Scratchpad.app
 cp -R "$APP" ~/Applications/
+# macOS 26 puts a legacy .icns on a grey tile; a custom icon is shown exactly as drawn.
+swiftc -O scripts/set-icon.swift -o build/set-icon
+build/set-icon Resources/icon-preview.png ~/Applications/Scratchpad.app
 echo "Installed ~/Applications/Scratchpad.app"
 [ "${1:-}" = "--open" ] && open ~/Applications/Scratchpad.app
 exit 0

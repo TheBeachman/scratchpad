@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Draw the Scratchpad sticky-note icon and write Resources/AppIcon.icns.
+"""Draw the Scratchpad sticky-note icon and write Resources/AppIcon.icns and Resources/icon-preview.png.
+The note IS the macOS icon shape: an 824pt rounded square centred on the 1024 canvas (the standard icon grid,
+like Notes). macOS 26 draws legacy .icns icons small on a grey tile, so build.sh also attaches icon-preview.png
+as a custom icon (scripts/set-icon.swift), which macOS shows exactly as drawn.
 Run from anywhere: python3 scripts/make-icon.py  (needs Pillow; iconutil ships with macOS)."""
 import os, subprocess, shutil, tempfile
 from PIL import Image, ImageDraw, ImageFilter
@@ -9,7 +12,7 @@ U = S / 1024
 def u(v): return int(v * U)
 
 x0, y0, x1, y1 = u(100), u(100), u(924), u(924)
-radius = u(46)
+radius = u(185)               # macOS icon-grid corner radius for an 824 square
 fold = u(250)
 
 def vgrad(box, top, bottom):
@@ -27,19 +30,30 @@ def vgrad(box, top, bottom):
 mask = Image.new("L", (S, S), 0)
 d = ImageDraw.Draw(mask)
 d.rounded_rectangle((x0, y0, x1, y1), radius=radius, fill=255)
-d.polygon([(x1 - fold, y1 + 2), (x1 + 2, y1 - fold), (x1 + 2, y1 + 2)], fill=0)
+cut = [(x1 - fold, y1 + 2), (x1 + 2, y1 - fold), (x1 + 2, y1 + 2)]
+d.polygon(cut, fill=0)
+sq = Image.new("L", (S, S), 0)
+ImageDraw.Draw(sq).rounded_rectangle((x0, y0, x1, y1), radius=radius, fill=255)
 
 canvas = Image.new("RGBA", (S, S), (0, 0, 0, 0))
 
-# Shadow
+# Shadow (soft, like Notes)
 shadow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-shadow.paste((0, 0, 0, 120), (0, u(16)), mask)
-shadow = shadow.filter(ImageFilter.GaussianBlur(u(22)))
+shadow.paste((0, 0, 0, 90), (0, u(12)), sq)
+shadow = shadow.filter(ImageFilter.GaussianBlur(u(16)))
 canvas = Image.alpha_composite(canvas, shadow)
+
+# Backing under the folded corner (what shows where the corner is turned over)
+back = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+back.paste(vgrad((x0, y0, x1, y1), (196, 196, 204, 255), (176, 176, 184, 255)), (x0, y0))
+bmask = Image.new("L", (S, S), 0)
+ImageDraw.Draw(bmask).polygon(cut, fill=255)
+back.putalpha(Image.composite(bmask, Image.new("L", (S, S), 0), sq))
+canvas = Image.alpha_composite(canvas, back)
 
 # Body gradient
 body = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-body.paste(vgrad((x0, y0, x1, y1), (222, 222, 226, 255), (170, 170, 176, 255)), (x0, y0))
+body.paste(vgrad((x0, y0, x1, y1), (236, 236, 240, 255), (208, 208, 214, 255)), (x0, y0))
 body.putalpha(mask)
 canvas = Image.alpha_composite(canvas, body)
 
